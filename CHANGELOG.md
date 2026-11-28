@@ -4,6 +4,13 @@ Dates are the day the version was committed; this project tags on release and
 the two are the same day. Every entry says what changed for somebody using it,
 not what moved in the source.
 
+## 0.3.4 - 2026-11-28
+
+- Needs Go 1.26 or newer, which with Go 1.27 are the two releases the Go project supports. `golang.org/x/crypto` is
+  v0.59.0 and `golang.org/x/sys` v0.50.0, so none of the advisories against the versions before are left: 36 for
+  x/crypto, in its SSH and OpenPGP packages, and one for x/sys, in a Windows function. aamio-go used none of those
+  packages, but a scanner that reads the module list could not tell. The first x/crypto without them needs Go 1.26.
+
 ## 0.3.3 - 2026-11-28
 
 - No request follows a redirect: the client `New` makes returns a 301, 302, 303, 307 or 308 as the answer, and nothing

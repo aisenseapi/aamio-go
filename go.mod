@@ -1,10 +1,10 @@
 module github.com/aisenseapi/aamio-go
 
-go 1.22
+go 1.26.0
 
 require (
 	filippo.io/edwards25519 v1.1.1
-	golang.org/x/crypto v0.31.0
+	golang.org/x/crypto v0.59.0
 )
 
-require golang.org/x/sys v0.28.0 // indirect
+require golang.org/x/sys v0.50.0 // indirect
