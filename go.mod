@@ -3,7 +3,7 @@ module github.com/aisenseapi/aamio-go
 go 1.22
 
 require (
-	filippo.io/edwards25519 v1.1.0
+	filippo.io/edwards25519 v1.1.1
 	golang.org/x/crypto v0.31.0
 )
 

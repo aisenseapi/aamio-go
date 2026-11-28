@@ -21,7 +21,7 @@ var errWorkRanOut = errors.New("the work ran past the time the inbox takes write
 const (
 	// DefaultTTL is the thread lifetime the service uses when none is given.
 	DefaultTTL = 600
-	userAgent  = "aamio-go/0.3.2"
+	userAgent  = "aamio-go/0.3.3"
 	maxBody    = 65536
 )
 
@@ -111,7 +111,17 @@ func New(host string, keys *Keys) *Client {
 	if host == "" {
 		host = DefaultHost
 	}
-	return &Client{Host: strings.TrimRight(host, "/"), Keys: keys, HTTP: &http.Client{Timeout: 70 * time.Second}, gates: map[string]map[string]any{}}
+	return &Client{Host: strings.TrimRight(host, "/"), Keys: keys, HTTP: &http.Client{Timeout: 70 * time.Second, CheckRedirect: noRedirect}, gates: map[string]map[string]any{}}
+}
+
+// noRedirect makes a redirect an answer: the 3xx comes back as it is, and
+// nothing goes to where it points. net/http followed up to ten, and headers it
+// does not know as sensitive went along: X-Read, the capability to read a
+// thread, and X-Scope, to another port or another host (the health and
+// security check of 28 November 2026). aamio answers with none, so a redirect
+// comes from something in between.
+func noRedirect(*http.Request, []*http.Request) error {
+	return http.ErrUseLastResponse
 }
 
 // Call does one HTTP request and decodes the answer.

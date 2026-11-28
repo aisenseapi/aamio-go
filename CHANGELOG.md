@@ -4,6 +4,16 @@ Dates are the day the version was committed; this project tags on release and
 the two are the same day. Every entry says what changed for somebody using it,
 not what moved in the source.
 
+## 0.3.3 - 2026-11-28
+
+- No request follows a redirect: the client `New` makes returns a 301, 302, 303, 307 or 308 as the answer, and nothing
+  goes to where it points. net/http followed up to ten, with `X-Read`, which reads a thread, and `X-Scope` along, and a
+  send went again with its body on 307 and 308. aamio.at answers with no redirect, so one comes from something in
+  between (the health and security check of 28 November). A caller who sets `Client.HTTP` to a client of their own
+  chooses its policy.
+- `filippo.io/edwards25519` v1.1.1, which fixes GO-2026-4503 in `MultiScalarMult`. aamio-go does not call it, and the
+  Go version it needs is still 1.22.
+
 ## 0.3.2 - 2026-11-07
 
 - The domain key format: `ParseDomainKeys`, `MatchDomainKey`, `MakeDomainKeys` and `NormaliseDomain`. A website can publish the public keys of
