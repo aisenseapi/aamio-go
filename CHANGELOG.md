@@ -4,6 +4,22 @@ Dates are the day the version was committed; this project tags on release and
 the two are the same day. Every entry says what changed for somebody using it,
 not what moved in the source.
 
+## Unreleased
+
+- `ReadLocalStatus(home)` says how the owner of an aamio home is doing, from another process and without opening the
+  home: no lock, no key and no network. It reads `local-status.json`, the file an owner writes when it is started with
+  `--monitor` (aamio 0.7.11 on PyPI, aamio 0.8.9 on npm, aamio-php 0.4.9), and answers a map whose `state` is `current`
+  with the owner's counts while the snapshot is under 30 seconds old by the calendar and by the system's steady clock
+  both, `stopped` after an orderly end, and otherwise `unknown` with a `reason`: `no_snapshot`, `stale`,
+  `clock_changed` or `unreadable`. Counts are `int64`, never a float. The steady clock is read on Windows and on Linux;
+  elsewhere a running owner reads as `clock_changed` unless the host gives the clock with
+  `ReadLocalStatusAt(home, wall, steady)`. A link, a directory, a device or a pipe in the file's place is `unreadable`
+  and never waited on, a file a sync client keeps is read as the ordinary file it is, and a network path is refused
+  without going to the network. `golang.org/x/sys`, which this module already built with, is now named directly.
+  The file is not signed and never says that a message arrived: a receipt does. It is one format in every client, with
+  168 shared cases this package runs. New in this version, and its shape may still change. Read at most every two
+  seconds: on Windows a reader that holds the file open can refuse the owner's write for that moment.
+
 ## 0.3.4 - 2026-11-28
 
 - Needs Go 1.26 or newer, which with Go 1.27 are the two releases the Go project supports. `golang.org/x/crypto` is

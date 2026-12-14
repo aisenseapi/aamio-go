@@ -143,6 +143,59 @@ are the exact ones the site served, since a list is checked as it was published.
 
 The hosts this client uses by default are in `hosts.go`, `DefaultHost` and `DefaultBoardHost`, and no other line of code names a host. Read `https://aamio.at/llms.txt` before changing them, since moves, reserve hosts and what to do while the service is down are announced there, for every aamio service. Change them there to move every default at once, or point one client elsewhere with `aamio.New(host, keys)` and `aamio.NewBoard(client, host)`. The prefixes in the signing strings, `aamio-v1` and the rest, are protocol and not place, so they stay, or this client stops understanding the others.
 
+## Local status
+
+The reader is new in this version and its shape may still change: the two
+functions and the `map[string]any` they return.
+
+Read the optional version 1 or 2 snapshot from
+an explicit local home. This call only reads `local-status.json` and takes
+no home lock. Keep the result private. A snapshot is unsigned and a crashed
+owner can appear current for up to 30 seconds. Check the original receipt
+before making any delivery decision.
+
+```go
+func currentSnapshot(home string) ([]byte, error) {
+    reading := aamio.ReadLocalStatus(home)
+    if reading["state"] != "current" {
+        return nil, fmt.Errorf("local status is %v", reading["state"])
+    }
+    // Integer values are int64. Marshal directly to preserve exact counters.
+    return json.Marshal(reading)
+}
+```
+
+Only `current` includes counters. A valid shutdown reports `stopped`.
+For `unknown`, inspect `reason` (`no_snapshot`, `unreadable`, `clock_changed`
+or `stale`). Use a trusted local directory on the same machine and in the
+same clock domain as the owner. Windows uses QueryPerformanceCounter and
+Linux uses CLOCK_MONOTONIC. Other systems return `clock_changed` for a valid
+running owner. If the owner's clock origin is known, use
+`aamio.ReadLocalStatusAt(home, unixSeconds, monotonicSeconds)`. Supply
+whole Unix seconds and whole monotonic seconds measured from the same
+monotonic origin as the writer. Process uptime is unsuitable.
+
+Read at most every two seconds, and never in a tight loop. On Windows the
+owner cannot replace the snapshot while a reader has it open, whatever share
+mode the reader asked for, so a reader that keeps opening the file keeps the
+owner's newer snapshot out, and in the end the owner's goodbye. One short read
+now and then is not in its way: the owner tries again a moment later.
+
+`no_snapshot` means that nothing is at the name, also when the home does not
+exist or is itself a file. `unreadable` means that something is there and is
+not a snapshot: a directory, a link (never followed), a device, a pipe (never
+waited for), or a file that does not hold a valid snapshot. A home spelled as
+a network path, `\\host\share` or the same behind `\\?\UNC\`, is refused
+unopened as `unreadable`. A drive letter mapped to a share looks like any
+other drive and is read, so keep the home on the machine the owner runs on.
+
+Run `go test -count=1 -run '^TestLocalStatus' .` from this SDK alone.
+The 168 shared [reader vectors](testdata/local_status_vectors.json) ship in
+`testdata`. They are the same bytes in every aamio client; when they change, copy the whole file from another
+client byte for byte. The format is `docs/aamio-local-status-2026-12-14.md` in the service's repository. For local
+process tests,
+`go run ./tests/status-reader HOME` emits a single reading as JSON.
+
 ## Tests
 
 Allowlists are normalized before sending and retained on the opened `Thread`. Use `ReadThread` and `RepliesThread` to enforce that local policy; listless compatibility readers cannot recover a policy from just two addresses. Rejections retain `UnverifiedBecause`. Malformed records cannot stop a batch, and invalid service cursors do not reset the caller's cursor. `Decode` is an unchecked compatibility API; use `DecodeAt` for raw remote messages. Legacy base64 trailing bits decode without changing exact identity comparisons. A receipt with fewer lines than the local hash list is a mismatch, not a matching prefix.
