@@ -47,3 +47,9 @@ func openStatusChecked(path string) (*os.File, error) {
 func statusMissing(err error) bool {
 	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR)
 }
+
+// Preserve an explicit home's spelling. The OS must resolve a link, a missing
+// component or a file before it can traverse a following "..".
+func statusSnapshotPath(home string) string {
+	return home + "/local-status.json"
+}

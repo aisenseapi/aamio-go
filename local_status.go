@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"time"
@@ -42,7 +41,7 @@ func readLocalStatus(home string, now func() (int64, int64)) map[string]any {
 	// openStatusSnapshot answers for what it opened, not for the name: a regular
 	// file, with no link followed and no pipe waited for. A name that is not
 	// there is no snapshot, and so is a home that is itself a file.
-	f, err := openStatusSnapshot(filepath.Join(home, "local-status.json"))
+	f, err := openStatusSnapshot(statusSnapshotPath(home))
 	if err != nil {
 		if statusMissing(err) {
 			return map[string]any{"state": "unknown", "reason": "no_snapshot"}

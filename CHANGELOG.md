@@ -6,6 +6,10 @@ not what moved in the source.
 
 ## 0.3.5 - 2026-12-14
 
+- On Linux and macOS the reader gives the system the home as it was written, with `/local-status.json` after it. It
+  cleaned the path by its spelling first, so a home with a link or a missing folder before `..` was read in another
+  folder than the system would open, the owner's included. Found by a check of 14 December 2026, with a test that makes
+  a real link.
 - `ReadLocalStatus(home)` says how the owner of an aamio home is doing, from another process and without opening the
   home: no lock, no key and no network. It reads `local-status.json`, the file an owner writes when it is started with
   `--monitor` (aamio 0.7.11 on PyPI, aamio 0.8.9 on npm, aamio-php 0.4.9), and answers a map whose `state` is `current`
