@@ -1,0 +1,229 @@
+{
+ "about": "Signatures, and whether each verifies. The answer is libsodium's, which the service and the Python and PHP clients check with. equation_alone says whether the last step of the check, the equation, takes it: true with verifies false is a signature that a mild check takes and a strict one refuses. key and signature are base64url without padding, text is what was signed, as UTF-8. Made by tools/signature-vectors.py in the service repository. No key here is a real one.",
+ "cases": [
+  {
+   "name": "a real signature, 1",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "Bun2fE6ILKoSXbaKTYjotjJBHJ9QNV8NfNOmPzwMuXgher-uPZ2AusKTUaYLRRpczZMT_gunyDcOJIZ4YoNfAA",
+   "verifies": true,
+   "equation_alone": true
+  },
+  {
+   "name": "a real signature, 2",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "",
+   "signature": "emhX_sY-_bUxv5o62fi6pmojsDpJ7UMMMbzn6wurHFlZzQkaDzo6_yomVtYvyJKWBuDxthl0lsixH7fkxosiBQ",
+   "verifies": true,
+   "equation_alone": true
+  },
+  {
+   "name": "a real signature, 3",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "\u00e6\u00f8\u00e5, \u4f60\u597d and a line\nmore",
+   "signature": "PVfxANP4f-aiw5rfVZ-kuC4zk72aLw_QFmEo5F7ovgC2yXraFD7Wd2ODbiGc-VmKHYjOnZ67jjyPuqgd-cQEDg",
+   "verifies": true,
+   "equation_alone": true
+  },
+  {
+   "name": "a real signature over another text",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000 ",
+   "signature": "Bun2fE6ILKoSXbaKTYjotjJBHJ9QNV8NfNOmPzwMuXgher-uPZ2AusKTUaYLRRpczZMT_gunyDcOJIZ4YoNfAA",
+   "verifies": false,
+   "equation_alone": false
+  },
+  {
+   "name": "a real signature under another key",
+   "key": "iexNco6TO_GIjhMN_K6ajrpWQJ76iFJeHEwmtcNX46s",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "Bun2fE6ILKoSXbaKTYjotjJBHJ9QNV8NfNOmPzwMuXgher-uPZ2AusKTUaYLRRpczZMT_gunyDcOJIZ4YoNfAA",
+   "verifies": false,
+   "equation_alone": false
+  },
+  {
+   "name": "one bit of R changed",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "B-n2fE6ILKoSXbaKTYjotjJBHJ9QNV8NfNOmPzwMuXgher-uPZ2AusKTUaYLRRpczZMT_gunyDcOJIZ4YoNfAA",
+   "verifies": false,
+   "equation_alone": false
+  },
+  {
+   "name": "one bit of S changed",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "Bun2fE6ILKoSXbaKTYjotjJBHJ9QNV8NfNOmPzwMuXgger-uPZ2AusKTUaYLRRpczZMT_gunyDcOJIZ4YoNfAA",
+   "verifies": false,
+   "equation_alone": false
+  },
+  {
+   "name": "a second signature made of the first, S with 1 times the order added",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "Bun2fE6ILKoSXbaKTYjotjJBHJ9QNV8NfNOmPzwMuXgOTrULWACTEpkwSUnqPvlwzZMT_gunyDcOJIZ4YoNfEA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a second signature made of the first, S with 2 times the order added",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "Bun2fE6ILKoSXbaKTYjotjJBHJ9QNV8NfNOmPzwMuXj7IatocmOlam_NQOzIONiFzZMT_gunyDcOJIZ4YoNfIA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "R of small order under a real key",
+   "key": "_vXdz4_ouOUirrRMS5HTmc1LzCCoH8-zO-7zpPSvgCA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACGw5uIEpjnLMWjJxPpLnvSqTQkTJvA8nSSzqVckXXzDg",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, 0000..00 with the sign bit clear",
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, 0000..00 with the sign bit set",
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, 0100..00 with the sign bit clear",
+   "key": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, 0100..00 with the sign bit set",
+   "key": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, 26e8..05 with the sign bit clear",
+   "key": "JuiVj8KyJ7BFw_SJ8u-Y8NXfrAXTxjM5sTgCiG1T_AU",
+   "text": "text 6",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, 26e8..05 with the sign bit set",
+   "key": "JuiVj8KyJ7BFw_SJ8u-Y8NXfrAXTxjM5sTgCiG1T_IU",
+   "text": "text 1",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, c717..7a with the sign bit clear",
+   "key": "xxdqcD1N2E-6PAt2DRBnDyogU_osOczGTsf9d5KsA3o",
+   "text": "text 23",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, c717..7a with the sign bit set",
+   "key": "xxdqcD1N2E-6PAt2DRBnDyogU_osOczGTsf9d5KsA_o",
+   "text": "text 4",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, ecff..7f with the sign bit clear",
+   "key": "7P_______________________________________38",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, ecff..7f with the sign bit set",
+   "key": "7P________________________________________8",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, edff..7f with the sign bit clear",
+   "key": "7f_______________________________________38",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, edff..7f with the sign bit set",
+   "key": "7f________________________________________8",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, eeff..7f with the sign bit clear",
+   "key": "7v_______________________________________38",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key nobody holds, eeff..7f with the sign bit set",
+   "key": "7v________________________________________8",
+   "text": "text 0",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "the neutral key, with R as the neutral point and S as zero",
+   "key": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "text": "text",
+   "signature": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "the neutral key, over what a thread write signs",
+   "key": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "text": "aamio-v1\nmfrggzdfmztwq2lknnwg\n0000000000000000000000000000000000000000000000000000000000000000",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": true
+  },
+  {
+   "name": "a key not written as it should be, p + 2",
+   "key": "7________________________________________38",
+   "text": "text",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": false
+  },
+  {
+   "name": "a key not written as it should be, p + 18",
+   "key": "_________________________________________38",
+   "text": "text",
+   "signature": "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "verifies": false,
+   "equation_alone": false
+  }
+ ]
+}

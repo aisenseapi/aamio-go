@@ -4,6 +4,18 @@ Dates are the day the version was committed; this project tags on release and
 the two are the same day. Every entry says what changed for somebody using it,
 not what moved in the source.
 
+## 0.3.6 - 2026-12-21
+
+- `Verify` is as strict as libsodium, which the service and the Python and PHP clients check with. It took what
+  `crypto/ed25519` takes, and that is more: a public key of small order, as the neutral one whose text is AQAAAA...,
+  can be given a signature that fits any text. A message read here could then be called signed by a key that nobody
+  holds and anybody can use. No ordinary key was affected, and nobody could sign as yours. The service refuses such a
+  signature when a message is written, so the message had to come from something in its place.
+- `Seal` and `CurvePublic` refuse such a key, as libsodium does. What is sealed to one opens for all, so the messages
+  to a partner added with one were sealed in name alone.
+- 28 signatures are answered alike by the Go, Java and Rust clients, each as libsodium answers it:
+  `testdata/signature_vectors.json`.
+
 ## 0.3.5 - 2026-12-14
 
 - On Linux and macOS the reader gives the system the home as it was written, with `/local-status.json` after it. It

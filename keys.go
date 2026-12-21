@@ -79,7 +79,54 @@ func (k *Keys) Sign(input string) string {
 	return B64url(ed25519.Sign(k.private, []byte(input)))
 }
 
-// Verify checks a signature by the holder of key over the exact string.
+// littleEndian reads the 32 bytes a hex string stands for.
+func littleEndian(text string) (out [32]byte) {
+	raw, _ := hex.DecodeString(text)
+	copy(out[:], raw)
+	return out
+}
+
+// groupOrder is the order of the group, which S has to be below, and
+// fieldPrime the prime, which a point has to be written below.
+var (
+	groupOrder = littleEndian("edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010")
+	fieldPrime = littleEndian("edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f")
+)
+
+// smallOrder has the points of small order, the sign bit left out.
+var smallOrder = map[[32]byte]bool{
+	littleEndian("0000000000000000000000000000000000000000000000000000000000000000"): true,
+	littleEndian("0100000000000000000000000000000000000000000000000000000000000000"): true,
+	littleEndian("26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05"): true,
+	littleEndian("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a"): true,
+	littleEndian("ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"): true,
+}
+
+// below says whether a is less than b, both little-endian.
+func below(a, b [32]byte) bool {
+	for i := 31; i >= 0; i-- {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return false
+}
+
+// ordinaryPoint says whether 32 bytes are written as a point should be, and
+// are none of the points of small order. A public key of small order is held
+// by nobody and used by anybody: it can be given a signature that fits any
+// text, and what is sealed to it opens for all.
+func ordinaryPoint(encoded []byte) bool {
+	var y [32]byte
+	copy(y[:], encoded)
+	y[31] &= 0x7f
+	return below(y, fieldPrime) && !smallOrder[y]
+}
+
+// Verify checks a signature by the holder of key over the exact string, as
+// strictly as libsodium does it, which the service and the Python and PHP
+// clients check with: the key and R are ordinary points, and S is below the
+// order of the group. crypto/ed25519 takes a key that nobody holds.
 func Verify(key, signature, input string) bool {
 	if !IsKey(key) {
 		return false
@@ -90,6 +137,9 @@ func Verify(key, signature, input string) bool {
 	}
 	sig, err := Unb64url(signature)
 	if err != nil || len(sig) != ed25519.SignatureSize {
+		return false
+	}
+	if !ordinaryPoint(pub) || !ordinaryPoint(sig[:32]) || !below([32]byte(sig[32:]), groupOrder) {
 		return false
 	}
 	return ed25519.Verify(ed25519.PublicKey(pub), []byte(input), sig)
@@ -123,7 +173,8 @@ func BoardDeleteSigningInput(id string, body []byte) string {
 // ----------------------------------------------------------------- sealing --
 
 // CurvePublic derives the X25519 public key from an Ed25519 public key, the
-// way libsodium's crypto_sign_ed25519_pk_to_curve25519 does.
+// way libsodium's crypto_sign_ed25519_pk_to_curve25519 does. It refuses a key
+// of small order, since what is sealed to one opens for all.
 func CurvePublic(key string) ([32]byte, error) {
 	var out [32]byte
 	if !IsKey(key) {
@@ -136,6 +187,9 @@ func CurvePublic(key string) ([32]byte, error) {
 	point, err := new(edwards25519.Point).SetBytes(raw)
 	if err != nil {
 		return out, fmt.Errorf("not a point on the curve: %w", err)
+	}
+	if !ordinaryPoint(raw) {
+		return out, errors.New("a public key that nobody holds: what is sealed to it opens for all")
 	}
 	copy(out[:], point.BytesMontgomery())
 	return out, nil
