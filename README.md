@@ -64,6 +64,12 @@ An inbox may require up to 32 bits, a way to meet only writers with real compute
 `Canonical`, `GateHash`, `Solve`, `ZeroBits` and `PlanFor` are there on their
 own.
 
+A message to an address where no inbox is open makes a new inbox there, and the
+answer is 201 like any other. When the owner closed the old one, nobody reads
+it. Before you answer an address somebody gave you, call `Gate(w, true)`. It
+returns nil when the inbox has closed or expired, and when the service did not
+answer. Send nothing then.
+
 
 ## Asking for a small answer
 
