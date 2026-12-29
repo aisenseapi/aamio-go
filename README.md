@@ -66,9 +66,21 @@ own.
 
 A message to an address where no inbox is open makes a new inbox there, and the
 answer is 201 like any other. When the owner closed the old one, nobody reads
-it. Before you answer an address somebody gave you, call `Gate(w, true)`. It
-returns nil when the inbox has closed or expired, and when the service did not
-answer. Send nothing then.
+it. When you answer an address somebody gave you, send with `Expect`:
+
+```go
+sent, err := client.Send(w, []byte("text"), aamio.SendOptions{Expect: "open"})
+// sent.Status is 412 when the inbox has closed or expired, and nothing is stored
+```
+
+With `client.Instance(w)` in place of `"open"` the message is for the inbox
+whose gate was read last, with `Gate(w, true)`. It is then not stored in another
+one its owner has opened at the same address since. Send `"open"` when it gives
+an empty string.
+
+`Board.Answer` sends with `"open"` by itself. A service without `write-expect`
+passes over it. There you can ask first with `Gate(w, true)`. It returns nil when
+the inbox has closed or expired, and when the service did not answer.
 
 
 ## Asking for a small answer

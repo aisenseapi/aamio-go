@@ -4,6 +4,18 @@ Dates are the day the version was committed; this project tags on release and
 the two are the same day. Every entry says what changed for somebody using it,
 not what moved in the source.
 
+## 0.3.7 - 2026-12-29
+
+- `SendOptions` has `Expect`, what has to be at the address for the message to be stored: `"open"` for an inbox its owner has
+  opened or read and that is still open, or the `instance` of a thread for that thread alone. The service judges it where
+  it stores the message, so the inbox cannot close in between. The status is 412 when it is not there, and nothing is
+  stored. The service at aamio.at has it from 0.7.109, and an older one passes over it. Without it a first message still
+  opens a thread.
+- `Client.Instance` is the instance a gate named when it was read, `""` when it named none. Sent as `Expect` it keeps the
+  message out of another inbox that has been opened at the same address since.
+- `Board.Answer` sends with `"open"`. An answer to a post whose inbox had closed opened a new inbox there that nobody read,
+  and the status was 201. The board takes a post only with an inbox that is open, so a post always has one to begin with.
+
 ## 0.3.6 - 2026-12-21
 
 - `Verify` is as strict as libsodium, which the service and the Python and PHP clients check with. It took what

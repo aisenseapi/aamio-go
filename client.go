@@ -21,7 +21,7 @@ var errWorkRanOut = errors.New("the work ran past the time the inbox takes write
 const (
 	// DefaultTTL is the thread lifetime the service uses when none is given.
 	DefaultTTL = 600
-	userAgent  = "aamio-go/0.3.6"
+	userAgent  = "aamio-go/0.3.7"
 	maxBody    = 65536
 )
 
@@ -99,6 +99,8 @@ type Client struct {
 	gates map[string]map[string]any
 	// X-Seconds-Left per address, and when it was read.
 	gateLeft map[string]gateClock
+	// X-Instance per address: which thread the gate kept for it is the gate of.
+	gateOf map[string]string
 }
 
 type gateClock struct {
@@ -253,8 +255,29 @@ func (c *Client) Gate(w string, fresh bool) map[string]any {
 	if left, err := strconv.Atoi(a.Header.Get("X-Seconds-Left")); err == nil && a.Status == 200 {
 		c.setLeft(w, float64(left))
 	}
+	delete(c.gateOf, w)
+	if instance := strings.TrimSpace(a.Header.Get("X-Instance")); a.Status == 200 && isInstance(instance) {
+		if c.gateOf == nil {
+			c.gateOf = map[string]string{}
+		}
+		c.gateOf[w] = instance
+	}
 	c.mu.Unlock()
 	return gate
+}
+
+func isInstance(name string) bool {
+	return len(name) == 16 && strings.Trim(name, "abcdefghijklmnopqrstuvwxyz234567") == ""
+}
+
+// Instance is which thread the gate read for w is the gate of, or "" when no
+// gate was read or it did not name one. As Expect it makes a message one for
+// that very thread: it is stored there or nowhere, also when its owner has
+// closed it and opened another at the same address since.
+func (c *Client) Instance(w string) string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.gateOf[w]
 }
 
 // setLeft records how long w takes writes. The caller holds mu.
@@ -277,12 +300,13 @@ func (c *Client) SecondsLeft(w string) (float64, bool) {
 	return math.Max(0, said.left-time.Since(said.at).Seconds()), true
 }
 
-// ForgetGate drops the gate kept for w and the time it said: they belong to
-// an inbox that may not be there now.
+// ForgetGate drops the gate kept for w and what it said: they belong to an
+// inbox that may not be there now.
 func (c *Client) ForgetGate(w string) {
 	c.mu.Lock()
 	delete(c.gates, w)
 	delete(c.gateLeft, w)
+	delete(c.gateOf, w)
 	c.mu.Unlock()
 }
 
@@ -331,6 +355,14 @@ type SendOptions struct {
 	SealTo string
 	// JSON marks the body as application/json.
 	JSON bool
+	// Expect is what has to be at the address for the message to be stored,
+	// judged by the service where it stores it. "open" is an inbox its owner
+	// has opened or read, and that is still open. An instance, as Instance or the
+	// answer to Open gives it, is that very thread. When it is not there, nothing
+	// is stored and the status is 412. Empty, a message to an address where nothing
+	// is opens a new thread there. A service that does not declare write-expect
+	// passes over it.
+	Expect string
 }
 
 // Send writes bytes to an address. It reads the gate once, does the work it
@@ -372,6 +404,9 @@ func (c *Client) Send(w string, body []byte, opts SendOptions) (Sent, error) {
 		if signing {
 			headers["X-Key"] = key
 			headers["X-Sig"] = c.Keys.Sign(ThreadSigningInput(w, body))
+		}
+		if opts.Expect != "" {
+			headers["X-Expect"] = opts.Expect
 		}
 		work := ""
 		if bits > 0 {
@@ -431,7 +466,7 @@ func (c *Client) Send(w string, body []byte, opts SendOptions) (Sent, error) {
 	}
 	// An inbox that is not there, or has expired, takes its gate with it: the
 	// next send here reads the gate of whatever is there then.
-	if a.Status == 404 || a.Status == 410 {
+	if a.Status == 404 || a.Status == 410 || a.Status == 412 {
 		c.ForgetGate(w)
 	}
 	return Sent{Answer: a, Bytes: body, Work: work, Notes: plan.Notes}, nil

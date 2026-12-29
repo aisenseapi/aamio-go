@@ -254,7 +254,9 @@ func (b *Board) Answer(post map[string]any, replyTo, text string, data map[strin
 	if err != nil {
 		return Sent{}, err
 	}
-	return b.Client.Send(w, bytes, SendOptions{SealTo: key, JSON: true})
+	// The board takes a post only with an inbox that is open, so an answer
+	// goes to that inbox or not at all.
+	return b.Client.Send(w, bytes, SendOptions{SealTo: key, JSON: true, Expect: "open"})
 }
 
 // Reply is one answer read from a reply inbox, decoded and with its aliases named.
